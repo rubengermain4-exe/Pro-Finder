@@ -51,13 +51,15 @@ export async function render({ root, navigate }) {
           <form class="search-card" id="hero-search" role="search" aria-label="Rechercher un professionnel">
             <div class="search-field">
               ${icon('search', 20)}
-              <input class="input-clean" id="hs-q" name="q" type="search" placeholder="Quel service recherchez-vous ?" autocomplete="off" maxlength="80" />
+              <label class="sr-only" for="hs-q">Métier ou service</label>
+              <input class="input-clean" id="hs-q" name="q" type="search" placeholder="Métier ou service" autocomplete="off" maxlength="80" />
             </div>
             <div class="search-divider"></div>
             <div class="search-field select-field">
               ${icon('mapPin', 18)}
+              <label class="sr-only" for="hs-loc">Localité</label>
               <select class="select-clean" id="hs-loc" name="loc">
-                <option value="">Libreville</option>
+                <option value="">Tout le Gabon</option>
                 ${provinces.map((p) => html`<option value="${p.id}">${p.name}</option>`)}
               </select>
             </div>
@@ -70,7 +72,7 @@ export async function render({ root, navigate }) {
         <div class="hero__art" aria-hidden="true">
           <div class="hero__professional">
             <div class="hero__visual-orbit"></div>
-            <img src="/assets/profinder-professional.png" alt="Professionnel partenaire de Pro Finder" width="1100" height="1350" fetchpriority="high" />
+            <img src="/assets/profinder-professional.webp" alt="" width="1145" height="1374" fetchpriority="high" decoding="async" />
             <div class="hero__floating-card"><span class="hero__floating-icon">✓</span><span><strong>Des pros près de vous</strong><small>Partout au Gabon</small></span></div>
           </div>
         </div>
@@ -82,29 +84,29 @@ export async function render({ root, navigate }) {
           <div class="trust-item">
             <div class="trust-icon trust-icon--green">${icon('checkBadge', 22)}</div>
             <div>
-              <strong>Profils vérifiés</strong>
-              <span>Des professionnels de confiance</span>
+              <strong>Fiches validées</strong>
+              <span>Relues avant publication</span>
             </div>
           </div>
           <div class="trust-item">
             <div class="trust-icon trust-icon--bolt">${icon('zap', 22)}</div>
             <div>
-              <strong>Réponse rapide</strong>
-              <span>Trouvez en quelques clics</span>
+              <strong>Recherche rapide</strong>
+              <span>Par métier et par quartier</span>
             </div>
           </div>
           <div class="trust-item">
             <div class="trust-icon trust-icon--headset">${icon('phone', 22)}</div>
             <div>
-              <strong>Assistance 24/7</strong>
-              <span>Nous sommes là pour vous</span>
+              <strong>Contact direct</strong>
+              <span>Appel, WhatsApp, message</span>
             </div>
           </div>
           <div class="trust-item">
             <div class="trust-icon trust-icon--flag">${icon('shieldCheck', 22)}</div>
             <div>
               <strong>Partout au Gabon</strong>
-              <span>Un service de proximité</span>
+              <span>Des pros près de chez vous</span>
             </div>
           </div>
         </div>

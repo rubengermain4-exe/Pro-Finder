@@ -4,3 +4,5 @@ Disallow: /admin
 Disallow: /espace-pro
 Disallow: /messages
 Disallow: /compte
+
+Sitemap: https://pro-finder.etsijeuca.workers.dev/sitemap.xml

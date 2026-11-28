@@ -1,3 +1,4 @@
+import '@fontsource-variable/sora';
 import './styles/main.css';
 import { isConfigured } from './lib/supabase.js';
 import { initAuth } from './state/auth.js';

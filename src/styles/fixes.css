@@ -1,0 +1,31 @@
+/* Correctifs finaux (chargés en dernier). */
+
+/* Barre de recherche du hero : champ métier extensible, localité toujours lisible */
+.search-card .search-field:first-child { flex: 1 1 auto; min-width: 0; }
+.search-card .select-field { flex: 0 0 auto; }
+.search-card .select-clean { min-width: 9.5rem; color: #17213B; background: transparent; }
+.search-card .input-clean { width: 100%; min-width: 0; }
+
+/* Lisibilité : aucun texte courant sous 12 px */
+.trust-item strong { font-size: 13px; }
+.trust-item span:not(.icon) { font-size: 12px; }
+@media (max-width: 560px) {
+  .trust-item strong { font-size: 12px; }
+  .trust-item span:not(.icon) { font-size: 12px; }
+}
+
+/* Focus clavier toujours visible */
+:focus-visible { outline: 3px solid #3DDC97; outline-offset: 2px; }
+.search-card :focus-visible { outline-offset: 4px; }
+
+/* Respect de la préférence « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Carte de recherche : fond blanc opaque (le texte sombre était illisible sur le fond bleu nuit) */
+.search-card { background: #fff; }
+.search-card .select-clean option { color: #17213B; }
+
+/* Titre du hero : interlettrage moins serré avec Sora */
+.hero h1 { letter-spacing: -0.02em; line-height: 1.08; }

@@ -13,7 +13,7 @@ Cette refonte modernise l'identité visuelle de l'application sans modifier les 
 - `src/components/shell.js` : marque Pro Finder harmonisée dans l'en-tête et le pied de page.
 - `src/styles/refonte.css` : couche de styles globale pour l'ensemble des pages et composants.
 - `src/styles/main.css` : chargement de la nouvelle couche de design.
-- `public/assets/profinder-professional.png` : visuel du professionnel pour le hero.
+- `public/assets/profinder-professional.webp` : visuel du professionnel pour le hero.
 - `public/assets/profinder-mark.svg` et `public/favicon.svg` : nouveau symbole de marque.
 - `public/manifest.webmanifest` : couleurs de l'application installable.
 

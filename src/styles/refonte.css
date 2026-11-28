@@ -26,7 +26,7 @@
   --shadow-lg: 0 20px 55px rgba(11,22,64,.12);
   --shadow-xl: 0 28px 80px rgba(4,12,37,.2);
   --shadow-focus: 0 0 0 4px rgba(61,220,151,.2);
-  --font-sans: 'Sora','Inter',system-ui,sans-serif;
+  --font-sans: 'Sora Variable','Sora',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 body { background:#fff; color:var(--charcoal); }
 ::selection { background:rgba(61,220,151,.28); color:var(--forest); }
