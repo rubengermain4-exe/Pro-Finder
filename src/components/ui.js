@@ -11,8 +11,10 @@ export const errorState = (text = 'Impossible de charger cette page. Réessayez 
   html`<div class="container section"><div class="alert alert--bad" role="alert">${text}</div></div>`;
 
 export function stars(rating, size = 16) {
-  const r = Math.round(Number(rating) || 0);
-  return html`<span class="stars" role="img" aria-label="${r} sur 5">${[1, 2, 3, 4, 5].map((i) => html`<span class="${i <= r ? '' : 'stars--empty'}">${icon('star', size, { filled: i <= r })}</span>`)}</span>`;
+  const value = Number(rating) || 0;
+  const r = Math.round(value);
+  const label = Number.isInteger(value) ? String(value) : value.toFixed(1);
+  return html`<span class="stars" role="img" aria-label="${label} sur 5">${[1, 2, 3, 4, 5].map((i) => html`<span class="${i <= r ? '' : 'stars--empty'}">${icon('star', size, { filled: i <= r })}</span>`)}</span>`;
 }
 
 export function badge(text, kind = '') { return html`<span class="badge ${kind ? `badge--${kind}` : ''}">${text}</span>`; }

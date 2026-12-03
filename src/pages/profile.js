@@ -1,11 +1,17 @@
 import { html, setHtml } from '../lib/html.js';
 import { icon } from '../components/icons.js';
-import { stars, emptyState } from '../components/ui.js';
+import { stars, emptyState, options, openModal } from '../components/ui.js';
 import { avatar } from '../components/businessCard.js';
 import { getBusinessBySlug, getBusinessExtras, trackEvent } from '../services/catalog.js';
 import { publicUrl } from '../lib/supabase.js';
 import { formatXAF, formatDate, safeUrl, waLink, telLink } from '../lib/format.js';
 import { openStatus } from '../lib/availability.js';
+import { getAuth } from '../state/auth.js';
+import { isFavorite, setFavorite, reportTarget } from '../services/account.js';
+import { addRecent } from '../lib/recent.js';
+import { setSeo, setJsonLd } from '../lib/seo.js';
+import { toastSuccess, toastError, friendlyError } from '../lib/toast.js';
+import { withBusy } from '../lib/dom.js';
 
 const DEFAULT_PRIMARY = '#0B1640';
 const DEFAULT_ACCENT = '#3DDC97';
@@ -15,6 +21,15 @@ const SOCIALS = [
   ['tiktok', 'TikTok'],
   ['linkedin', 'LinkedIn'],
   ['youtube', 'YouTube'],
+];
+
+const REPORT_REASONS = [
+  { value: 'fraude', label: 'Fraude ou arnaque' },
+  { value: 'usurpation', label: "Usurpation d'identité" },
+  { value: 'contenu_inapproprie', label: 'Contenu inapproprié' },
+  { value: 'faux_avis', label: 'Faux avis' },
+  { value: 'metier_sensible', label: 'Activité réglementée sans justificatif' },
+  { value: 'autre', label: 'Autre motif' },
 ];
 
 const validColor = (value, fallback) =>
@@ -141,10 +156,38 @@ export async function render({ root, params, navigate }) {
     .map(([key, label]) => ({ label, url: safeUrl(socials[key]) }))
     .filter((item) => item.url);
 
-  document.title = `${business.name} · Pro Finder`;
-  const description = business.tagline || business.description || `Découvrez ${business.name} sur Pro Finder.`;
-  const meta = document.querySelector('meta[name="description"]');
-  if (meta) meta.setAttribute('content', description.slice(0, 160));
+  const description = (business.tagline || business.description || `Découvrez ${business.name} sur Pro Finder.`).replace(/\s+/g, ' ');
+  const pageUrl = `${window.location.origin}${window.location.pathname}`;
+  setSeo({
+    title: `${business.name} · ${category}${location ? ` à ${business.location?.name}` : ''} · Pro Finder`,
+    description,
+    image: logoUrl || coverUrl || undefined,
+    url: pageUrl,
+    type: 'profile',
+  });
+  const ratingCount = Number(extras.stats?.review_count || 0);
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: business.name,
+    url: pageUrl,
+    description: description.slice(0, 300),
+  };
+  if (logoUrl || coverUrl) jsonLd.image = logoUrl || coverUrl;
+  if (business.phone) jsonLd.telephone = business.phone;
+  if (business.email) jsonLd.email = business.email;
+  if (business.address || location) {
+    jsonLd.address = { '@type': 'PostalAddress', addressCountry: 'GA', ...(business.address ? { streetAddress: business.address } : {}), ...(business.location?.name ? { addressLocality: business.location.name } : {}) };
+  }
+  if (ratingCount > 0) jsonLd.aggregateRating = { '@type': 'AggregateRating', ratingValue: Number(extras.stats.avg_rating).toFixed(1), reviewCount: ratingCount };
+  setJsonLd(jsonLd);
+
+  addRecent({ slug: business.slug, kind: business.kind, name: business.name, tagline: business.tagline || '', category_name: business.category?.name || '', location_name: business.location?.name || '', logo_path: business.logo_path || '' });
+
+  const auth = getAuth();
+  const isOwner = Boolean(auth.user && auth.user.id === business.owner_id);
+  let favorite = false;
+  if (auth.user && !isOwner) favorite = await isFavorite(business.id).catch(() => false);
 
   setHtml(root, html`
     <div class="profile-page" style="--profile-primary:${primary};--profile-accent:${accent}">
@@ -202,6 +245,7 @@ export async function render({ root, params, navigate }) {
               ${business.address ? html`<div class="profile-side-info"><span>${icon('pin', 17)}</span><div><strong>Adresse</strong><p>${business.address}${location ? html`<br />${location}` : ''}</p></div></div>` : ''}
               ${business.email ? html`<div class="profile-side-info"><span>${icon('mail', 17)}</span><div><strong>E-mail</strong><p>${business.email}</p></div></div>` : ''}
               ${business.website ? html`<div class="profile-side-info"><span>${icon('globe', 17)}</span><div><strong>Site web</strong><p><a href="${safeUrl(business.website)}" target="_blank" rel="noopener noreferrer">Visiter le site</a></p></div></div>` : ''}
+              ${isOwner ? '' : html`<div class="profile-tools"><button type="button" class="btn btn--outline btn--sm" id="pf-fav" aria-pressed="${favorite}">${icon('heart', 16, { filled: favorite })} <span>${favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}</span></button><button type="button" class="link-btn small" id="pf-report">${icon('flag', 14)} Signaler cette fiche</button></div>`}
               ${socialLinks.length ? html`<div class="profile-socials"><strong>Réseaux sociaux</strong><div>${socialLinks.map((item) => html`<a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.label}</a>`)}</div></div>` : ''}
             </section>
 
@@ -215,7 +259,57 @@ export async function render({ root, params, navigate }) {
       </div>
     </div>`);
 
-  return () => {
-    // Aucun écouteur persistant à libérer sur cette page.
-  };
+  const loginUrl = `/connexion?next=${encodeURIComponent(window.location.pathname)}`;
+
+  root.querySelector('#pf-fav')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    if (!getAuth().user) { window.dispatchEvent(new CustomEvent('pf:navigate', { detail: loginUrl })); return; }
+    btn.disabled = true;
+    const next = !favorite;
+    try {
+      await setFavorite(business.id, next);
+      favorite = next;
+      btn.setAttribute('aria-pressed', String(favorite));
+      btn.innerHTML = `${icon('heart', 16, { filled: favorite })} <span>${favorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}</span>`;
+      toastSuccess(favorite ? 'Ajouté à vos favoris.' : 'Retiré de vos favoris.');
+    } catch (err) {
+      toastError(friendlyError(err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  root.querySelector('#pf-report')?.addEventListener('click', () => {
+    if (!getAuth().user) { window.dispatchEvent(new CustomEvent('pf:navigate', { detail: loginUrl })); return; }
+    const { el, close } = openModal(html`
+      <h3>Signaler cette fiche</h3>
+      <p class="small muted">Votre signalement est examiné par l'équipe Pro Finder. Il n'est pas communiqué au professionnel.</p>
+      <form id="pf-report-form" novalidate>
+        <div class="field"><label for="rp-reason">Motif</label><select class="select" id="rp-reason" name="reason" required>${options(REPORT_REASONS, '', 'Choisir un motif')}</select></div>
+        <div class="field"><label for="rp-details">Détails (facultatif)</label><textarea class="textarea" id="rp-details" name="details" maxlength="1000" rows="4"></textarea></div>
+        <p class="field__error" id="rp-error" role="alert"></p>
+        <div class="row"><button class="btn" type="submit">Envoyer le signalement</button><button class="btn btn--ghost" type="button" data-close>Annuler</button></div>
+      </form>`, { label: 'Signaler cette fiche' });
+    const form = el.querySelector('#pf-report-form');
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const reason = form.reason.value;
+      const error = el.querySelector('#rp-error');
+      if (!reason) { error.textContent = 'Choisissez un motif.'; return; }
+      error.textContent = '';
+      await withBusy(form.querySelector('button[type=submit]'), async () => {
+        try {
+          await reportTarget({ targetType: 'business', targetId: business.id, reason, details: form.details.value.trim() });
+          close();
+          toastSuccess('Merci, votre signalement a été transmis.');
+        } catch (err) {
+          const already = /duplicate key/i.test(String(err?.message || ''));
+          toastError(already ? 'Vous avez déjà signalé cette fiche.' : friendlyError(err));
+          if (already) close();
+        }
+      });
+    });
+  });
+
+  return undefined;
 }

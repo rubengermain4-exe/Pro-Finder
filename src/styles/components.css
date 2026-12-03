@@ -118,3 +118,13 @@
 /* Titres du pied de page : trop grands */
 .site-footer h2, .site-footer h3, .site-footer h4 { margin: 0 0 12px; font-size: 1rem; }
 @media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi { padding: 14px; } }
+
+/* Fiche professionnelle : favoris et signalement */
+.profile-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 16px; border-top: 1px solid #E8EDF4; }
+.profile-tools .link-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.profile-tools .link-btn:hover { color: var(--danger); }
+.profile-tools [aria-pressed="true"] { border-color: #E5484D; color: #C2272D; }
+.profile-tools [aria-pressed="true"] .icon { color: #E5484D; }
+
+/* Fiche professionnelle : pas de bande blanche entre le fond sombre et le pied de page */
+body:has(.profile-page) .site-footer { margin-top: 0; }

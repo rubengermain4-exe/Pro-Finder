@@ -104,5 +104,14 @@ for (const f of srcFiles) for (const m of readFileSync(f, 'utf8').matchAll(/rpc\
 for (const r of rpcs) if (!new RegExp(`function public\\.${r}\\b`).test(allSql)) fail(`RPC absente du SQL : ${r}`);
 ok(`${rpcs.size} fonctions RPC présentes`);
 
+console.log('8. Icônes utilisées et définies');
+const iconSrc = readFileSync(join(root, 'src/components/icons.js'), 'utf8');
+const definedIcons = new Set([...iconSrc.matchAll(/^  ([A-Za-z]+):/gm)].map((m) => m[1]));
+const usedIcons = new Set();
+for (const f of srcFiles) for (const m of readFileSync(f, 'utf8').matchAll(/\bicon\('([A-Za-z]+)'/g)) usedIcons.add(m[1]);
+for (const f of sqlFiles) for (const m of readFileSync(f, 'utf8').matchAll(/'([A-Za-z]+)'\s*,\s*(?:false|true)\s*,\s*\d+\)/g)) usedIcons.add(m[1]);
+for (const name of usedIcons) if (!definedIcons.has(name)) fail(`icône appelée mais non définie (affichera une clé à molette) : ${name}`);
+ok(`${usedIcons.size} icônes utilisées, toutes définies`);
+
 console.log(failures ? `\n${failures} problème(s) détecté(s).` : '\nToutes les vérifications sont passées.');
 process.exit(failures ? 1 : 0);

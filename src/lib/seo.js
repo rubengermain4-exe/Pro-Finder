@@ -6,9 +6,17 @@ function meta(attr, name) {
   if (!el) { el = document.createElement('meta'); el.setAttribute(attr, name); document.head.append(el); }
   return el;
 }
+function readMeta(attr, name) {
+  return document.head.querySelector(`meta[${attr}="${name}"]`)?.content || '';
+}
+// Mémorise les valeurs par défaut de index.html pour pouvoir les restaurer à chaque changement de page.
 function remember() {
   if (defaults) return;
-  defaults = { description: document.head.querySelector('meta[name="description"]')?.content || '' };
+  defaults = {
+    description: readMeta('name', 'description'),
+    ogTitle: readMeta('property', 'og:title'),
+    ogImage: readMeta('property', 'og:image'),
+  };
 }
 
 export function setSeo({ title, description, image, url = window.location.href, type = 'website' } = {}) {
@@ -36,12 +44,23 @@ export function setJsonLd(data) {
   el.textContent = jsonLdString(data);
 }
 
-/** À appeler à chaque changement de page : retire ce qui est propre à la page précédente. */
+/** Demande aux moteurs de recherche de ne pas indexer la page (espaces privés, connexion…). */
+export function setNoIndex(on = true) {
+  const existing = document.head.querySelector('meta[name="robots"]');
+  if (!on) { existing?.remove(); return; }
+  meta('name', 'robots').content = 'noindex, nofollow';
+}
+
+/** À appeler à chaque changement de page : restaure les valeurs par défaut et retire ce qui est propre à la page précédente. */
 export function resetSeo() {
   remember();
   document.getElementById('pf-jsonld')?.remove();
-  document.head.querySelector('meta[property="og:image"]')?.remove();
   document.head.querySelector('link[rel="canonical"]')?.remove();
+  document.head.querySelector('meta[name="robots"]')?.remove();
   meta('name', 'description').content = defaults.description;
   meta('property', 'og:description').content = defaults.description;
+  if (defaults.ogTitle) meta('property', 'og:title').content = defaults.ogTitle;
+  if (defaults.ogImage) meta('property', 'og:image').content = defaults.ogImage;
+  meta('property', 'og:type').content = 'website';
+  meta('property', 'og:url').content = window.location.href.split('#')[0];
 }

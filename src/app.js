@@ -8,7 +8,7 @@ import { unreadTotal, subscribeToInbox } from './services/messaging.js';
 import { unreadNotifications } from './services/account.js';
 import { toastError, friendlyError } from './lib/toast.js';
 import { scrollTop } from './lib/dom.js';
-import { resetSeo } from './lib/seo.js';
+import { resetSeo, setSeo, setNoIndex } from './lib/seo.js';
 
 let headerEl; let viewEl; let footerEl;
 let renderToken = 0;
@@ -63,6 +63,8 @@ async function route() {
   }
 
   document.title = `${r.title} · Pro Finder`;
+  if (r.noindex) setNoIndex(true);
+  else if (r.description) setSeo({ title: `${r.title} · Pro Finder`, description: r.description, url: `${window.location.origin}${url.pathname}` });
   setHtml(viewEl, loader());
   try {
     const mod = await r.load();

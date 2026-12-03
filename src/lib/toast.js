@@ -31,7 +31,7 @@ export function friendlyError(err) {
     [/duplicate key.*slug/i, 'Ce nom est déjà utilisé, essayez une variante.'],
     [/duplicate key/i, 'Cet élément existe déjà.'],
     [/row-level security|permission denied|forbidden/i, "Vous n'avez pas les droits pour cette action."],
-    [/gallery_limit_reached/, 'Limite de 12 images atteinte.'],
+    [/gallery_limit_reached/, 'Limite de 10 images atteinte.'],
     [/services_limit_reached/, 'Limite de 30 prestations atteinte.'],
     [/test_mode_disabled/, "Le mode test est désactivé : le paiement réel n'est pas encore disponible."],
     [/business_unavailable/, "Ce professionnel n'est pas disponible actuellement."],
