@@ -1,6 +1,6 @@
 // Table des routes. Les pages sont chargées à la demande (code splitting).
 export const routes = [
-  { path: '/', title: 'Accueil', load: () => import('./pages/home.js') },
+  { path: '/', title: 'Accueil', load: () => import('./pages/home-premium.js') },
   { path: '/annuaire', title: 'Annuaire des professionnels', description: "Trouvez un plombier, électricien, frigoriste, mécanicien ou nounou au Gabon : recherchez par métier et par localité, puis contactez directement le professionnel.", load: () => import('./pages/directory.js') },
   { path: '/pro/:slug', title: 'Profil professionnel', load: () => import('./pages/profile.js') },
   { path: '/entreprise/:slug', title: 'Entreprise', load: () => import('./pages/profile.js') },

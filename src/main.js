@@ -20,7 +20,15 @@ function showSetupScreen() {
     </main>`;
 }
 
-if (!isConfigured) {
+if (!isConfigured && import.meta.env.DEV) {
+  startApp(root);
+  const notice = document.createElement('aside');
+  notice.className = 'preview-notice';
+  notice.setAttribute('role', 'status');
+  notice.textContent = 'Mode aperçu — les profils, catégories et comptes réels nécessitent la configuration Supabase du projet.';
+  notice.style.cssText = 'padding: 8px 16px; background: #0B1640; color: #fff; text-align: center; font: 600 12px/1.4 system-ui, sans-serif;';
+  document.body.prepend(notice);
+} else if (!isConfigured) {
   showSetupScreen();
 } else {
   root.innerHTML = '<div class="loader" role="status"><div class="spinner"></div><span>Chargement…</span></div>';
