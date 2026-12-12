@@ -100,6 +100,13 @@ function onGlobalClick(e) {
     const open = nav.dataset.open !== 'true';
     nav.dataset.open = String(open);
     menu.setAttribute('aria-expanded', String(open));
+  } else if (action === 'toggle-theme') {
+    const night = document.documentElement.dataset.theme !== 'night';
+    if (night) document.documentElement.dataset.theme = 'night';
+    else delete document.documentElement.dataset.theme;
+    menu.setAttribute('aria-checked', String(night));
+    document.querySelector('meta[name="theme-color"]').content = night ? '#0A1020' : '#0B1640';
+    try { localStorage.setItem('pf-theme', night ? 'night' : 'day'); } catch { /* stockage bloqué */ }
   } else if (action === 'toggle-user') {
     const wrap = menu.closest('.user-menu');
     const open = wrap.dataset.open !== 'true';

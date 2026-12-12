@@ -27,6 +27,14 @@ export function renderHeader({ auth, path, unread = 0, notifications = 0 }) {
           <img src="/assets/profinder-mark.svg" alt="" width="44" height="44" />
           <span><b>PRO</b> FINDER</span>
         </a>
+        <button class="theme-switch" type="button" role="switch" aria-checked="${document.documentElement.dataset.theme === 'night' ? 'true' : 'false'}" aria-label="Mode nuit" data-action="toggle-theme">
+          <span class="theme-switch__day" aria-hidden="true">Jour</span>
+          <span class="theme-switch__night" aria-hidden="true">Nuit</span>
+          <span class="theme-switch__knob">
+            <span class="theme-switch__sun">${icon('sun', 22)}</span>
+            <span class="theme-switch__moon">${icon('moon', 20, { filled: true })}</span>
+          </span>
+        </button>
         <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-action="toggle-nav" aria-label="Ouvrir le menu">${icon('menu', 22)}</button>
         <nav class="nav" id="main-nav" aria-label="Navigation principale">
           ${NAV.map(([href, label]) => html`<a href="${href}" ${current(href) && !href.includes('?') ? html`aria-current="page"` : ''}>${label}</a>`)}

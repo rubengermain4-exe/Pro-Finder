@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test",
+    "night": "node scripts/build-night.mjs",
     "check": "node scripts/check.mjs",
     "verify": "npm run check && npm test && npm run build",
     "deploy:pages": "wrangler pages deploy dist --project-name pro-finder",
