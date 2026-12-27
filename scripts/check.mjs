@@ -21,7 +21,7 @@ function walk(dir, exts, out = []) {
 
 console.log('1. Fichiers requis');
 ['package.json', 'index.html', 'vite.config.js', '.env.example', 'README.md', 'public/_redirects', 'public/_headers',
-  'public/assets/mascot.svg', 'src/main.js', 'src/routes.js', 'workers/payments/index.js', 'docs/SUPABASE.md', 'docs/DEPLOIEMENT.md']
+  'public/assets/mascot.svg', 'src/main.js', 'src/routes.js', 'docs/SUPABASE.md', 'docs/DEPLOIEMENT.md']
   .forEach((f) => (existsSync(join(root, f)) ? ok(f) : fail(`manquant : ${f}`)));
 
 console.log('2. Syntaxe JavaScript (node --check)');
@@ -91,7 +91,7 @@ for (const f of sqlFiles) {
   if (open !== close) fail(`${relative(root, f)} : parenthèses ${open}/${close}`);
 }
 const allSql = sqlFiles.map((f) => readFileSync(f, 'utf8')).join('\n');
-const tables = ['profiles', 'businesses', 'categories', 'services', 'locations', 'subscriptions', 'payments', 'conversations', 'conversation_participants', 'messages', 'reviews', 'favorites', 'portfolio_images', 'advertisements', 'reports', 'notifications', 'admin_logs'];
+const tables = ['profiles', 'businesses', 'categories', 'services', 'locations', 'conversations', 'conversation_participants', 'messages', 'reviews', 'favorites', 'portfolio_images', 'advertisements', 'reports', 'notifications', 'admin_logs'];
 for (const t of tables) {
   if (!new RegExp(`create table public\\.${t}\\b`).test(allSql)) fail(`table manquante : ${t}`);
   if (!new RegExp(`alter table public\\.${t}\\s+enable row level security`).test(allSql)) fail(`RLS non activée : ${t}`);

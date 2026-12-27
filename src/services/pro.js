@@ -297,42 +297,12 @@ export async function deleteImage(image) {
   }
 }
 
-// --- STATISTIQUES / ABONNEMENT ---
+// --- STATISTIQUES ---
 export async function getStats(businessId, days = 30) {
   return must(
     await supabase.rpc('business_stats', {
       p_business: businessId,
       p_days: days
-    })
-  );
-}
-
-export async function listPayments(businessId) {
-  return must(
-    await supabase
-      .from('payments')
-      .select('*')
-      .eq('business_id', businessId)
-      .order('created_at', { ascending: false })
-      .limit(50)
-  );
-}
-
-export async function listSubscriptions(businessId) {
-  return must(
-    await supabase
-      .from('subscriptions')
-      .select('*')
-      .eq('business_id', businessId)
-      .order('ends_at', { ascending: false })
-      .limit(20)
-  );
-}
-
-export async function startTestPayment(businessId) {
-  return must(
-    await supabase.rpc('start_test_payment', {
-      p_business: businessId
     })
   );
 }

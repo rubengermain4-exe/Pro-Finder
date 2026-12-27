@@ -12,15 +12,12 @@ export async function listUsers({ search = '', page = 1, limit = 25 } = {}) {
 export async function setUserSuspended(id, suspended) { must(await supabase.from('profiles').update({ is_suspended: suspended }).eq('id', id)); }
 
 export async function listBusinesses(status = '') {
-  let q = supabase.from('businesses').select('id,slug,name,kind,status,rejection_reason,subscription_ends_at,created_at,owner_id,category:categories(name),location:locations(name)').order('created_at', { ascending: false }).limit(200);
+  let q = supabase.from('businesses').select('id,slug,name,kind,status,rejection_reason,created_at,owner_id,category:categories(name),location:locations(name)').order('created_at', { ascending: false }).limit(200);
   if (status) q = q.eq('status', status);
   return must(await q);
 }
 export async function setBusinessStatus(id, status, reason = null) {
   must(await supabase.from('businesses').update({ status, rejection_reason: status === 'rejected' || status === 'suspended' ? reason : null }).eq('id', id));
-}
-export async function grantSubscription(businessId, days, reason) {
-  must(await supabase.rpc('admin_grant_subscription', { p_business: businessId, p_days: days, p_reason: reason }));
 }
 
 // Catégories
@@ -39,10 +36,6 @@ export async function saveLocation(v, id = null) {
 }
 export async function deleteLocation(id) { must(await supabase.from('locations').delete().eq('id', id)); }
 
-// Paiements / abonnements
-export async function listPayments() { return must(await supabase.from('payments').select('*, business:businesses(name,slug)').order('created_at', { ascending: false }).limit(200)); }
-export async function listSubscriptions() { return must(await supabase.from('subscriptions').select('*, business:businesses(name,slug)').order('ends_at', { ascending: false }).limit(200)); }
-export async function cancelSubscription(id) { must(await supabase.from('subscriptions').update({ status: 'cancelled' }).eq('id', id)); }
 
 // Signalements / avis / modération
 export async function listReports(status = '') {
@@ -69,5 +62,3 @@ export async function deleteAd(id) { must(await supabase.from('advertisements').
 export async function listLogs() { return must(await supabase.from('admin_logs').select('*').order('created_at', { ascending: false }).limit(200)); }
 export async function listContacts() { return must(await supabase.from('contact_messages').select('*').order('created_at', { ascending: false }).limit(200)); }
 export async function setContactHandled(id, handled) { must(await supabase.from('contact_messages').update({ is_handled: handled }).eq('id', id)); }
-export async function getAllSettings() { return must(await supabase.from('app_settings').select('*')); }
-export async function setSetting(key, value) { must(await supabase.from('app_settings').upsert({ key, value, updated_at: new Date().toISOString() })); }

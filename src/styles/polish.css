@@ -5,7 +5,7 @@
 /* ---------- Profondeur et mouvement (respecte prefers-reduced-motion) ---------- */
 .biz-card, .cat-tile, .recent-item, .kpi, .step, .panel, .avatar, .gallery button, .tab-btn,
 .btn, .chip, .filter-chip, .nav a, .side a, .user-menu__panel a, .user-menu__panel button,
-.auth__card, .modal__box, .search-card, .cta-band, .price-tag, .ad-banner, .table tr,
+.auth__card, .modal__box, .search-card, .cta-band, .ad-banner, .table tr,
 .tabs button, .upload-item, .chat__item, .msg, .toast {
   transition: border-color var(--duration-base) var(--ease-out),
               box-shadow var(--duration-base) var(--ease-out),

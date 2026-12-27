@@ -2,20 +2,20 @@ import { html, setHtml } from '../lib/html.js';
 import { icon } from '../components/icons.js';
 import { businessGrid, avatar } from '../components/businessCard.js';
 import { emptyState } from '../components/ui.js';
-import { getCategories, getLocations, getSettings, searchBusinesses, getAds } from '../services/catalog.js';
+import { getCategories, getLocations, searchBusinesses, getAds } from '../services/catalog.js';
 import { isConfigured } from '../lib/supabase.js';
-import { formatXAF, safeUrl } from '../lib/format.js';
+import { safeUrl } from '../lib/format.js';
 import { buildQuery } from '../lib/router.js';
 import { getRecent, clearRecent } from '../lib/recent.js';
 import { setJsonLd } from '../lib/seo.js';
 import { bindHeroTilt, startWordRotator } from '../lib/motion.js';
 
 const FAQ = [
-  ['Est-ce gratuit pour les clients ?', 'Oui. Chercher, comparer et contacter un professionnel est entièrement gratuit pour les particuliers et les entreprises.'],
+  ['Pro Finder est-il gratuit ?', 'Oui, entièrement. Chercher, contacter un professionnel ou publier votre fiche ne coûte rien.'],
   ['Comment sont choisis les professionnels affichés ?', "Chaque fiche est validée par l'équipe avant sa publication. Les avis sont réservés aux clients ayant réellement échangé avec le professionnel."],
   ['Comment contacter un professionnel ?', 'Depuis sa fiche, par appel, WhatsApp ou messagerie privée. Vous échangez directement, sans intermédiaire ni commission.'],
   ['Puis-je signaler un problème ?', 'Oui. Chaque fiche comporte un bouton pour envoyer un signalement à notre équipe.'],
-  ['Je suis professionnel : que dois-je faire ?', 'Créez un compte professionnel, complétez votre fiche, puis activez votre abonnement pour être visible.'],
+  ['Je suis professionnel : que dois-je faire ?', 'Créez un compte professionnel, complétez votre fiche, elle sera visible après validation, gratuitement.'],
 ];
 
 const ROTATING_WORDS = [
@@ -79,19 +79,16 @@ const safe = (promise, fallback) => promise.catch((error) => {
 });
 
 export async function render({ root, navigate }) {
-  const [categories, locations, settings, popular, recent, ads] = isConfigured
+  const [categories, locations, popular, recent, ads] = isConfigured
     ? await Promise.all([
         safe(getCategories(), []),
         safe(getLocations(), []),
-        safe(getSettings(), { price: 1000, days: 90 }),
         safe(searchBusinesses({ sort: 'popular', limit: 6 }), { rows: [] }),
         safe(searchBusinesses({ sort: 'recent', limit: 6 }), { rows: [] }),
         safe(getAds('home_banner'), []),
       ])
-    : [[], [], { price: 1000, days: 90 }, { rows: [] }, { rows: [] }, []];
+    : [[], [], { rows: [] }, { rows: [] }, []];
 
-  const planPrice = settings?.plan_price ?? settings?.price ?? 1000;
-  const planDays = settings?.plan_days ?? settings?.days ?? 90;
 
   const topCategories = categories.filter((item) => !item.parent_id);
   const provinces = locations.filter((item) => !item.parent_id);
@@ -361,7 +358,7 @@ export async function render({ root, navigate }) {
       </div>
     </section>
 
-    <section class="pf-section" id="abonnement" aria-labelledby="pro-title" style="padding-top:0">
+    <section class="pf-section" id="professionnels" aria-labelledby="pro-title" style="padding-top:0">
       <div class="container">
         <div class="pf-cta" data-spotlight data-reveal="zoom">
           <div>
@@ -370,16 +367,10 @@ export async function render({ root, navigate }) {
               Vous êtes professionnel ?
             </p>
             <h2 id="pro-title">Votre savoir-faire mérite d’être trouvé.</h2>
-            <p>Créez votre vitrine complète, présentez vos réalisations et recevez des demandes directes de clients près de chez vous — sans commission.</p>
+            <p>Créez votre vitrine complète, présentez vos réalisations et recevez des demandes directes de clients près de chez vous — inscription gratuite et sans commission.</p>
             <a class="pf-cta__btn" href="/inscription?role=professionnel" data-magnetic="0.18">
               Créer ma fiche pro ${icon('arrowRight', 17)}
             </a>
-          </div>
-          <div class="pf-price-card">
-            <span class="pf-price-card__tag">Visibilité professionnelle</span>
-            <strong class="pf-price-card__val">${formatXAF(planPrice)}</strong>
-            <span class="pf-price-card__dur">pour ${planDays} jours</span>
-            <small>Votre fiche reste publique tant que l’abonnement est actif. Aucune commission sur vos chantiers.</small>
           </div>
         </div>
       </div>

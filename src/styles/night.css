@@ -149,10 +149,6 @@
     background: hsl(224 45% 11%);
     color: hsl(219 40% 72%)
 }
-:root[data-theme="night"] .badge--test {
-    background: #111A31;
-    color: hsl(154 69% 70%)
-}
 :root[data-theme="night"] .badge--sponsor {
     background: hsl(224 42% 14%);
     border: 1.5px solid hsl(222 32% 24%);
@@ -577,12 +573,6 @@
 :root[data-theme="night"] .cta-band p {
     color: rgba(241,246,255,.76)
 }
-:root[data-theme="night"] .price-tag {
-    border: 1px solid rgba(61,220,151,.55)
-}
-:root[data-theme="night"] .price-tag strong {
-    color: hsl(219 40% 94%)
-}
 :root[data-theme="night"] .btn--gold {
     background: #3DDC97;
     color: #082C28
@@ -944,18 +934,6 @@
     color: rgba(255, 255, 255, .78)
 }
 :root[data-theme="night"] .biz-card > p {
-    color: hsl(219 40% 72%)
-}
-:root[data-theme="night"] .price-tag {
-    background: hsl(224 42% 14%)
-}
-:root[data-theme="night"] .price-tag strong {
-    color: hsl(219 40% 94%)
-}
-:root[data-theme="night"] .price-tag span {
-    color: hsl(219 40% 94%)
-}
-:root[data-theme="night"] .price-tag p {
     color: hsl(219 40% 72%)
 }
 :root[data-theme="night"] .side {
@@ -1391,22 +1369,6 @@
     border-color: #3DDC97;
     background: #3DDC97;
     color: #07102D
-}
-:root[data-theme="night"] .price-tag {
-    border: 1px solid rgba(61, 220, 151, .23);
-    background: rgba(255, 255, 255, .08)
-}
-:root[data-theme="night"] .price-tag__label {
-    color: hsl(154 69% 70%)
-}
-:root[data-theme="night"] .price-tag strong {
-    color: #fff
-}
-:root[data-theme="night"] .price-tag > span:not(.price-tag__label) {
-    color: rgba(255, 255, 255, .75)
-}
-:root[data-theme="night"] .price-tag p {
-    color: rgba(255, 255, 255, .64)
 }
 :root[data-theme="night"] .btn--gold {
     border-color: #3DDC97;

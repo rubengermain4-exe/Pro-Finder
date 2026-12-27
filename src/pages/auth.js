@@ -38,7 +38,7 @@ export async function render({ root, route, query, navigate }) {
 
   if (mode === 'signup') {
     const role = query.role === 'professionnel' ? 'professionnel' : 'particulier';
-    setHtml(root, shell('Créer un compte', 'Gratuit pour les particuliers. Les professionnels publient leur fiche avec un abonnement.', html`
+    setHtml(root, shell('Créer un compte', 'Gratuit pour les particuliers comme pour les professionnels.', html`
       <form id="f" novalidate>
         <div class="seg" role="radiogroup" aria-label="Type de compte">
           <label><input type="radio" name="role" value="particulier" ${role === 'particulier' ? raw('checked') : ''} /><span>Je cherche un pro</span></label>

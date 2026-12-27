@@ -131,8 +131,6 @@ main { min-height:55vh; }
 .cta-band::before { background:radial-gradient(ellipse at 100% 0%,rgba(61,220,151,.18),transparent 48%); }
 .cta-band h2 { color:#fff; }
 .cta-band p { color:rgba(241,246,255,.76); }
-.price-tag { border:1px solid rgba(61,220,151,.55); border-radius:22px; box-shadow:0 15px 40px rgba(0,0,0,.14); }
-.price-tag strong { color:var(--forest); }
 
 /* Buttons, forms, tabs, dropdowns */
 .btn { border-radius:13px; font-weight:750; transition:transform .18s,box-shadow .18s,background .18s; }

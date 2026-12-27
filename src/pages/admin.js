@@ -8,13 +8,13 @@ import { getAuth } from '../state/auth.js';
 import { validateImageFile } from '../lib/image.js';
 import { formValues, withBusy, on, debounce } from '../lib/dom.js';
 import { toastSuccess, toastError, friendlyError } from '../lib/toast.js';
-import { formatXAF, formatDate, formatDateTime } from '../lib/format.js';
+import { formatDate, formatDateTime } from '../lib/format.js';
 
 const SECTIONS = [
   ['', 'Vue d\'ensemble', 'chart'], ['utilisateurs', 'Utilisateurs', 'user'], ['professionnels', 'Professionnels', 'tool'],
-  ['categories', 'Catégories', 'grid'], ['localites', 'Localités', 'pin'], ['paiements', 'Paiements', 'card'],
-  ['abonnements', 'Abonnements', 'clock'], ['signalements', 'Signalements', 'flag'], ['avis', 'Modération des avis', 'star'],
-  ['publicites', 'Publicités', 'image'], ['contacts', 'Messages de contact', 'mail'], ['journal', 'Journal d\'audit', 'eye'], ['parametres', 'Paramètres', 'settings'],
+  ['categories', 'Catégories', 'grid'], ['localites', 'Localités', 'pin'],
+  ['signalements', 'Signalements', 'flag'], ['avis', 'Modération des avis', 'star'],
+  ['publicites', 'Publicités', 'image'], ['contacts', 'Messages de contact', 'mail'], ['journal', 'Journal d\'audit', 'eye'],
 ];
 const STATUS_LABELS = { open: 'Ouvert', reviewing: 'En cours', resolved: 'Résolu', dismissed: 'Rejeté' };
 const REASON_LABELS = { fraude: 'Fraude', contenu_inapproprie: 'Contenu inapproprié', usurpation: 'Usurpation', faux_avis: 'Faux avis', metier_sensible: 'Métier sensible', autre: 'Autre' };
@@ -30,7 +30,7 @@ export async function render({ root, params, navigate }) {
   const again = () => navigate(window.location.pathname, { replace: true });
   const guard = (fn) => async (...a) => { try { await fn(...a); } catch (x) { toastError(friendlyError(x)); } };
   const ctx = { main, offs, again, guard };
-  const handlers = { '': overview, utilisateurs: users, professionnels: businesses, categories, localites: locations, paiements: payments, abonnements: subscriptions, signalements: reports, avis: reviews, publicites: ads, contacts, journal: logs, parametres: settings };
+  const handlers = { '': overview, utilisateurs: users, professionnels: businesses, categories, localites: locations, signalements: reports, avis: reviews, publicites: ads, contacts, journal: logs };
   await handlers[section](ctx);
   return () => offs.forEach((f) => f());
 }
@@ -39,8 +39,7 @@ async function overview({ main }) {
   const o = await adm.overview();
   const b = o.businesses || {}; const u = o.users || {};
   setHtml(main, html`<h1>Vue d'ensemble</h1>
-    <div class="kpis">${kpi(Object.values(u).reduce((a, n) => a + n, 0), 'Comptes')}${kpi(u.professionnel || 0, 'Professionnels inscrits')}${kpi(b.pending || 0, 'Fiches à valider')}${kpi(o.public_businesses, 'Fiches publiques')}${kpi(o.active_subscriptions, 'Abonnements actifs')}${kpi(o.open_reports, 'Signalements ouverts')}${kpi(o.unhandled_contacts, 'Contacts non traités')}${kpi(o.conversations, 'Conversations')}</div>
-    <div class="kpis">${kpi(formatXAF(o.revenue_real), 'Revenus réels encaissés')}${kpi(formatXAF(o.revenue_test), 'Paiements de TEST (non réels)')}</div>
+    <div class="kpis">${kpi(Object.values(u).reduce((a, n) => a + n, 0), 'Comptes')}${kpi(u.professionnel || 0, 'Professionnels inscrits')}${kpi(b.pending || 0, 'Fiches à valider')}${kpi(o.public_businesses, 'Fiches publiques')}${kpi(o.open_reports, 'Signalements ouverts')}${kpi(o.unhandled_contacts, 'Contacts non traités')}${kpi(o.conversations, 'Conversations')}</div>
     ${(b.pending || 0) ? html`<div class="alert alert--warn"><a href="/admin/professionnels">${b.pending} fiche(s) en attente de validation</a></div>` : ''}`);
 }
 
@@ -63,7 +62,7 @@ async function businesses({ main, offs, again, guard }) {
   const draw = async () => {
     const rows = await adm.listBusinesses(status);
     setHtml(main, html`<h1>Professionnels</h1><div class="tabs">${[['pending', 'À valider'], ['approved', 'Validés'], ['rejected', 'Refusés'], ['suspended', 'Suspendus'], ['', 'Tous']].map(([k, l]) => html`<button data-tab="${k}" aria-pressed="${k === status}">${l}</button>`)}</div>
-      ${rows.length ? table(['Fiche', 'Catégorie / lieu', 'Statut', 'Abonnement', 'Actions'], rows.map((b) => html`<tr><td><a href="/pro/${b.slug}"><strong>${b.name}</strong></a><br /><span class="small muted">${b.kind} · ${formatDate(b.created_at)}</span></td><td>${b.category?.name || '—'}<br /><span class="small muted">${b.location?.name || ''}</span></td><td>${businessStatusBadge(b.status)}${b.rejection_reason ? html`<br /><span class="small muted">${b.rejection_reason}</span>` : ''}</td><td>${b.subscription_ends_at ? formatDate(b.subscription_ends_at) : '—'}</td><td><div class="actions">${b.status !== 'approved' ? html`<button class="btn btn--sm" data-st="approved" data-id="${b.id}">Valider</button>` : ''}${b.status !== 'rejected' ? html`<button class="btn btn--ghost btn--sm" data-st="rejected" data-id="${b.id}">Refuser</button>` : ''}${b.status === 'approved' ? html`<button class="btn btn--danger btn--sm" data-st="suspended" data-id="${b.id}">Suspendre</button>` : ''}<button class="btn btn--ghost btn--sm" data-grant="${b.id}">Offrir des jours</button></div></td></tr>`)) : emptyState('Aucune fiche dans cette catégorie')}`);
+      ${rows.length ? table(['Fiche', 'Catégorie / lieu', 'Statut', 'Actions'], rows.map((b) => html`<tr><td><a href="/pro/${b.slug}"><strong>${b.name}</strong></a><br /><span class="small muted">${b.kind} · ${formatDate(b.created_at)}</span></td><td>${b.category?.name || '—'}<br /><span class="small muted">${b.location?.name || ''}</span></td><td>${businessStatusBadge(b.status)}${b.rejection_reason ? html`<br /><span class="small muted">${b.rejection_reason}</span>` : ''}</td><td><div class="actions">${b.status !== 'approved' ? html`<button class="btn btn--sm" data-st="approved" data-id="${b.id}">Valider</button>` : ''}${b.status !== 'rejected' ? html`<button class="btn btn--ghost btn--sm" data-st="rejected" data-id="${b.id}">Refuser</button>` : ''}${b.status === 'approved' ? html`<button class="btn btn--danger btn--sm" data-st="suspended" data-id="${b.id}">Suspendre</button>` : ''}</div></td></tr>`)) : emptyState('Aucune fiche dans cette catégorie')}`);
   };
   offs.push(on(main, 'click', '[data-tab]', guard(async (e, b) => { status = b.dataset.tab; await draw(); })));
   offs.push(on(main, 'click', '[data-st]', guard(async (e, b) => {
@@ -74,10 +73,6 @@ async function businesses({ main, offs, again, guard }) {
     }
     await adm.setBusinessStatus(b.dataset.id, st, reason); toastSuccess('Statut mis à jour.'); await draw();
   })));
-  offs.push(on(main, 'click', '[data-grant]', (e, b) => {
-    const { el, close } = openModal(html`<h3>Offrir des jours d'abonnement</h3><form><div class="field"><label>Nombre de jours<input class="input" name="days" type="number" min="1" max="365" value="30" /></label></div><div class="field"><label>Motif (journalisé)<input class="input" name="reason" maxlength="200" /></label></div><div class="row"><button class="btn" type="submit">Accorder</button><button class="btn btn--ghost" type="button" data-close>Annuler</button></div></form>`);
-    el.querySelector('form').addEventListener('submit', guard(async (ev) => { ev.preventDefault(); const v = formValues(ev.target); await adm.grantSubscription(b.dataset.grant, Number(v.days), v.reason); toastSuccess('Abonnement prolongé.'); close(); await draw(); }));
-  }));
   await draw();
 }
 
@@ -126,20 +121,6 @@ async function locations({ main, offs, guard }) {
   };
   offs.push(on(main, 'click', '[data-edit]', guard(async (e, b) => { editing = (await adm.listAllLocations()).find((l) => l.id === b.dataset.edit); await draw(); })));
   offs.push(on(main, 'click', '[data-del]', guard(async (e, b) => { if (await confirmDialog('Supprimer cette localité ? (impossible si elle contient des sous-localités)', 'Supprimer')) { await adm.deleteLocation(b.dataset.del); resetLocations(); toastSuccess('Localité supprimée.'); await draw(); } })));
-  await draw();
-}
-
-async function payments({ main }) {
-  const rows = await adm.listPayments();
-  setHtml(main, html`<h1>Paiements</h1><p class="small muted">Les paiements marqués TEST n'impliquent aucun argent réel.</p>${rows.length ? table(['Date', 'Fiche', 'Montant', 'Moyen', 'Statut', 'Référence'], rows.map((p) => html`<tr><td>${formatDateTime(p.created_at)}</td><td>${p.business?.name || '—'}</td><td>${formatXAF(p.amount)}</td><td>${p.provider} ${p.is_test ? badge('TEST', 'test') : ''}</td><td>${badge(p.status, p.status === 'paid' ? 'ok' : p.status === 'pending' ? 'warn' : 'bad')}</td><td class="small">${p.provider_reference || '—'}</td></tr>`)) : emptyState('Aucun paiement')}`);
-}
-
-async function subscriptions({ main, offs, guard }) {
-  const draw = async () => {
-    const rows = await adm.listSubscriptions();
-    setHtml(main, html`<h1>Abonnements</h1>${rows.length ? table(['Fiche', 'Début', 'Fin', 'Statut', ''], rows.map((s) => html`<tr><td>${s.business?.name || '—'}</td><td>${formatDate(s.starts_at)}</td><td>${formatDate(s.ends_at)}</td><td>${badge(s.status, s.status === 'active' ? 'ok' : 'bad')}</td><td>${s.status === 'active' ? html`<button class="btn btn--danger btn--sm" data-cancel="${s.id}">Annuler</button>` : ''}</td></tr>`)) : emptyState('Aucun abonnement')}`);
-  };
-  offs.push(on(main, 'click', '[data-cancel]', guard(async (e, b) => { if (await confirmDialog('Annuler cet abonnement ? La fiche cessera d\'être publique.', 'Annuler l\'abonnement')) { await adm.cancelSubscription(b.dataset.cancel); toastSuccess('Abonnement annulé.'); await draw(); } })));
   await draw();
 }
 
@@ -219,22 +200,4 @@ async function contacts({ main, offs, guard }) {
 async function logs({ main }) {
   const rows = await adm.listLogs();
   setHtml(main, html`<h1>Journal d'audit</h1><p class="small muted">Actions d'administration enregistrées automatiquement (200 dernières).</p>${rows.length ? table(['Date', 'Action', 'Cible', 'Détails'], rows.map((l) => html`<tr><td>${formatDateTime(l.created_at)}</td><td>${l.action}</td><td class="small">${l.target_type || ''}<br />${l.target_id || ''}</td><td class="small" style="max-width:380px;overflow-wrap:anywhere">${JSON.stringify(l.details).slice(0, 220)}</td></tr>`)) : emptyState('Journal vide')}`);
-}
-
-async function settings({ main, guard }) {
-  const rows = await adm.getAllSettings(); const get = (k) => rows.find((r) => r.key === k)?.value;
-  const mode = get('payment_mode'); const price = get('plan_price'); const days = get('plan_days');
-  setHtml(main, html`<h1>Paramètres</h1>
-    <form class="panel" id="sf" style="max-width:520px"><h2>Abonnement et paiements</h2>
-      <div class="field"><label>Mode de paiement<select class="select" name="mode">${options([{ value: 'test', label: 'TEST (paiements simulés, aucun argent réel)' }, { value: 'live', label: 'RÉEL (paiement mobile requis)' }], mode)}</select></label><span class="hint">En mode réel, le bouton de paiement de test est refusé par la base de données.</span></div>
-      <div class="field"><label>Prix (FCFA)<input class="input" name="price" type="number" min="1" value="${price}" /></label></div>
-      <div class="field"><label>Durée (jours)<input class="input" name="days" type="number" min="1" max="365" value="${days}" /></label></div>
-      <button class="btn" type="submit">Enregistrer</button></form>`);
-  main.querySelector('#sf').addEventListener('submit', guard(async (e) => {
-    e.preventDefault(); const v = formValues(e.target);
-    if (!(Number(v.price) > 0) || !(Number(v.days) >= 1 && Number(v.days) <= 365)) { toastError('Valeurs invalides.'); return; }
-    if (v.mode === 'live' && !(await confirmDialog('Passer en mode RÉEL désactive les paiements de test. Assurez-vous que l\'intégration Airtel/Moov est prête.', 'Passer en réel'))) return;
-    await adm.setSetting('payment_mode', v.mode); await adm.setSetting('plan_price', Number(v.price)); await adm.setSetting('plan_days', Number(v.days));
-    toastSuccess('Paramètres enregistrés (rechargez la page d\'accueil pour voir le nouveau tarif).');
-  }));
 }

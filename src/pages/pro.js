@@ -1,22 +1,22 @@
 import { html, setHtml, raw } from '../lib/html.js';
 import { icon } from '../components/icons.js';
-import { emptyState, loader, options, mountLocationPicker, businessStatusBadge, stars, confirmDialog, badge } from '../components/ui.js';
+import { emptyState, loader, options, mountLocationPicker, businessStatusBadge, stars, confirmDialog } from '../components/ui.js';
 import { avatar } from '../components/businessCard.js';
-import { getCategories, getLocations, getSettings } from '../services/catalog.js';
+import { getCategories, getLocations } from '../services/catalog.js';
 import * as pro from '../services/pro.js';
 import { validateBusiness, validateService, validateAvailability, DAYS } from '../lib/validators.js';
 import { formValues, showFieldErrors, withBusy, on } from '../lib/dom.js';
 import { toastSuccess, toastError, friendlyError } from '../lib/toast.js';
-import { formatXAF, formatDate, formatDateTime, daysUntil, safeUrl } from '../lib/format.js';
+import { formatXAF, formatDate, safeUrl } from '../lib/format.js';
 import { supabase, publicUrl } from '../lib/supabase.js';
 
 const SECTIONS = [
   ['', 'Tableau de bord', 'chart'], ['profil', 'Ma fiche', 'edit'], ['vitrine', 'Personnaliser ma vitrine', 'palette'], ['prestations', 'Prestations & produits', 'tool'],
-  ['galerie', 'Galerie', 'image'], ['disponibilites', 'Disponibilités', 'clock'], ['avis', 'Avis reçus', 'star'], ['abonnement', 'Abonnement', 'card'],
+  ['galerie', 'Galerie', 'image'], ['disponibilites', 'Disponibilités', 'clock'], ['avis', 'Avis reçus', 'star'],
 ];
 const err = (n) => html`<span class="field__error" data-error-for="${n}"></span>`;
 const contrastFor = (hex) => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return '#FFFFFF'; const n = parseInt(m[1], 16); const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255; return (0.2126 * r + 0.7152 * g + 0.0722 * b) > 150 ? '#0B1640' : '#FFFFFF'; };
-const needsBusiness = new Set(['vitrine', 'prestations', 'galerie', 'disponibilites', 'avis', 'abonnement']);
+const needsBusiness = new Set(['vitrine', 'prestations', 'galerie', 'disponibilites', 'avis']);
 
 export async function render({ root, params, navigate }) {
   const section = params.section || '';
@@ -41,7 +41,6 @@ export async function render({ root, params, navigate }) {
   if (section === 'galerie') await gallery(main, biz, offs, reload);
   if (section === 'disponibilites') availability(main, biz);
   if (section === 'avis') await reviews(main, biz);
-  if (section === 'abonnement') await subscription(main, biz, reload);
   return () => offs.forEach((f) => f());
 }
 
@@ -50,9 +49,7 @@ async function overview(main, biz) {
     setHtml(main, html`<h1>Bienvenue sur Pro Finder</h1>${emptyState('Votre fiche n\'existe pas encore', 'Créez-la en 3 minutes : métier, localité, contacts et prestations.', html`<a class="btn btn--gold" href="/espace-pro/profil">Créer ma fiche</a>`)}`);
     return;
   }
-  const [stats, settings] = await Promise.all([pro.getStats(biz.id).catch(() => null), getSettings()]);
-  const active = biz.subscription_ends_at && new Date(biz.subscription_ends_at) > new Date();
-  const left = active ? daysUntil(biz.subscription_ends_at) : 0;
+  const stats = await pro.getStats(biz.id).catch(() => null);
   const t = stats?.totals || {}; const daily = stats?.daily || []; const max = Math.max(1, ...daily.map((d) => d.views));
   const todo = [];
   if (biz.status === 'pending') todo.push('Votre fiche est en cours de validation par notre équipe.');
@@ -60,7 +57,6 @@ async function overview(main, biz) {
   if (biz.status === 'suspended') todo.push('Votre fiche est suspendue. Contactez-nous.');
   setHtml(main, html`<div class="row row--between"><h1>${biz.name}</h1>${businessStatusBadge(biz.status)}</div>
     ${todo.map((m) => html`<div class="alert alert--warn">${m}</div>`)}
-    ${!active ? html`<div class="alert alert--warn"><strong>Votre fiche n'est pas visible du public.</strong> Activez votre abonnement (${formatXAF(settings.plan_price)} pour ${settings.plan_days} jours). <a href="/espace-pro/abonnement">Gérer l'abonnement</a></div>` : left <= 7 ? html`<div class="alert alert--warn">Votre abonnement expire dans ${left} jour${left > 1 ? 's' : ''}. <a href="/espace-pro/abonnement">Renouveler</a></div>` : ''}
     <div class="kpis">
       <div class="kpi"><strong>${t.view || 0}</strong><span>Vues (30 jours)</span></div>
       <div class="kpi"><strong>${t.whatsapp || 0}</strong><span>Clics WhatsApp</span></div>
@@ -79,7 +75,7 @@ async function profileForm(main, biz, navigate) {
   const v = biz || { kind: 'independant' };
   let locId = v.location_id || '';
   setHtml(main, html`<h1>${biz ? 'Ma fiche' : 'Créer ma fiche'}</h1>
-    ${biz ? '' : html`<p class="lead">Ces informations seront visibles par les clients une fois la fiche validée et l'abonnement actif.</p>`}
+    ${biz ? '' : html`<p class="lead">Ces informations seront visibles par les clients une fois la fiche validée.</p>`}
     <form class="panel" id="bf" novalidate>
       ${biz ? html`<div class="row" style="margin-bottom:16px">${avatar(biz.name, biz.logo_path, 'business-media', true)}<div><label class="btn btn--ghost btn--sm" for="logo">Changer le logo / la photo</label><input id="logo" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" /><p class="small muted" style="margin:6px 0 0">JPG, PNG ou WebP, 2 Mo maximum.</p></div></div>` : ''}
       <div class="form-grid">
@@ -105,7 +101,7 @@ async function profileForm(main, biz, navigate) {
     e.preventDefault(); const values = { ...formValues(f), location_id: locId };
     if (!showFieldErrors(f, validateBusiness(values))) return;
     await withBusy(f.querySelector('button[type=submit]'), async () => {
-      try { await pro.saveBusiness(biz, values); toastSuccess(biz ? 'Fiche enregistrée.' : 'Fiche envoyée. Elle sera visible après validation et activation de l\'abonnement.'); navigate('/espace-pro', { replace: true }); }
+      try { await pro.saveBusiness(biz, values); toastSuccess(biz ? 'Fiche enregistrée.' : 'Fiche envoyée. Elle sera visible après validation.'); navigate('/espace-pro', { replace: true }); }
       catch (x) { toastError(friendlyError(x)); }
     });
   });
@@ -244,26 +240,4 @@ function availability(main, biz) {
 async function reviews(main, biz) {
   const list = await pro.listReviews(biz.id);
   setHtml(main, html`<h1>Avis reçus</h1>${list.length ? list.map((r) => html`<div class="panel"><div class="row row--between"><strong>${r.author_name}</strong><span class="small muted">${formatDate(r.created_at)}</span></div>${stars(r.rating)}<p style="margin:6px 0 0">${r.comment || ''}</p></div>`) : emptyState('Aucun avis pour le moment', 'Les clients peuvent noter votre travail après un échange via la messagerie.')}<p class="small muted">Un avis abusif ? Signalez-le via la page Contact : notre équipe le modérera.</p>`);
-}
-
-async function subscription(main, biz, reload) {
-  const [settings, payments] = await Promise.all([getSettings(), pro.listPayments(biz.id)]);
-  const active = biz.subscription_ends_at && new Date(biz.subscription_ends_at) > new Date();
-  const left = active ? daysUntil(biz.subscription_ends_at) : 0;
-  const testMode = settings.payment_mode === 'test';
-  setHtml(main, html`<h1>Abonnement</h1>
-    <div class="panel"><div class="row row--between"><div><h2 style="margin:0">${active ? 'Abonnement actif' : 'Aucun abonnement actif'}</h2>
-      <p class="muted" style="margin:4px 0 0">${active ? html`Votre fiche est publique jusqu'au <strong>${formatDate(biz.subscription_ends_at)}</strong> (${left} jour${left > 1 ? 's' : ''}).` : 'Votre fiche n\'est pas visible du public.'}</p></div>${badge(active ? 'Actif' : 'Inactif', active ? 'ok' : 'bad')}</div>
-      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0" />
-      <p><strong>${formatXAF(settings.plan_price)}</strong> pour <strong>${settings.plan_days} jours</strong>. Un renouvellement avant l'échéance prolonge la durée restante.</p>
-      ${biz.status !== 'approved' ? html`<div class="alert alert--warn">Votre fiche doit aussi être validée par notre équipe pour apparaître publiquement.</div>` : ''}
-      ${testMode ? html`<div class="alert alert--warn" role="note">${badge('MODE TEST', 'test')} Aucun argent réel n'est prélevé. Ce bouton simule un paiement pour tester la plateforme.</div><button class="btn btn--gold" id="pay">${active ? 'Renouveler (paiement de test)' : 'Activer (paiement de test)'}</button>`
-        : html`<div class="alert alert--info">Le paiement par Airtel Money et Moov Money sera disponible prochainement. Contactez-nous pour activer votre abonnement en attendant.</div><a class="btn" href="/contact">Nous contacter</a>`}
-    </div>
-    <h2 style="margin-top:28px">Historique des paiements</h2>
-    ${payments.length ? html`<div class="table-wrap"><table class="table"><thead><tr><th>Date</th><th>Montant</th><th>Moyen</th><th>Statut</th></tr></thead><tbody>${payments.map((p) => html`<tr><td>${formatDateTime(p.created_at)}</td><td>${formatXAF(p.amount)}</td><td>${{ test: 'Test', airtel_money: 'Airtel Money', moov_money: 'Moov Money' }[p.provider]} ${p.is_test ? badge('TEST', 'test') : ''}</td><td>${badge({ paid: 'Payé', pending: 'En attente', failed: 'Échoué', refunded: 'Remboursé' }[p.status], p.status === 'paid' ? 'ok' : p.status === 'pending' ? 'warn' : 'bad')}</td></tr>`)}</tbody></table></div>` : emptyState('Aucun paiement')}`);
-  main.querySelector('#pay')?.addEventListener('click', async (e) => {
-    await withBusy(e.currentTarget, async () => { try { await pro.startTestPayment(biz.id); toastSuccess('Paiement de test enregistré, abonnement prolongé.'); reload(); } catch (x) { toastError(friendlyError(x)); } });
-  });
-  void supabase;
 }

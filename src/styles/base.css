@@ -356,7 +356,6 @@ button { cursor: pointer; }
 .badge--warn { background: var(--gold-soft); color: #087A50; }
 .badge--bad { background: var(--danger-soft); color: var(--danger); }
 .badge--info { background: var(--info-soft); color: var(--info); }
-.badge--test { background: var(--charcoal); color: var(--gold); }
 .badge--sponsor { background: var(--white); border: 1.5px solid var(--line); color: var(--muted); }
 .badge-dot { background: var(--danger); color: var(--white); border-radius: 99px; font-size: 0.65rem; padding: 0 6px; margin-left: 6px; font-weight: 700; line-height: 1; }
 

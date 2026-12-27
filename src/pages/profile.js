@@ -132,9 +132,7 @@ export async function render({ root, params, navigate }) {
     return;
   }
 
-  const isPublic = business.status === 'approved'
-    && business.subscription_ends_at
-    && new Date(business.subscription_ends_at).getTime() > Date.now();
+  const isPublic = business.status === 'approved';
 
   if (!isPublic) {
     setHtml(root, html`<div class="container section">${emptyState('Fiche momentanément indisponible', 'Cette vitrine n’est pas actuellement publiée.', html`<p><a class="btn" href="/annuaire">Consulter l’annuaire</a></p>`)}</div>`);

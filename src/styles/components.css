@@ -11,15 +11,11 @@
 .biz-card > p { margin: 0; color: var(--muted); font-size: .92rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
 /* ---- Bloc « Vous êtes professionnel ? » ---- */
-.cta-band { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(24px, 4vw, 56px); align-items: center; position: relative; overflow: hidden; }
+.cta-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; position: relative; overflow: hidden; }
 .cta-band > * { position: relative; }
 .cta-band h2 { margin: 0 0 12px; }
 .cta-band p { margin: 0 0 22px; max-width: 52ch; }
-.price-tag { display: grid; gap: 4px; justify-items: center; text-align: center; min-width: 230px; padding: 26px 28px; background: #fff; }
-.price-tag strong { font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.1; color: var(--forest); }
-.price-tag span { color: #33405E; font-weight: 600; }
-.price-tag p { margin: 10px 0 0; max-width: 24ch; color: #5B6783; font-size: 12px; }
-@media (max-width: 760px) { .cta-band { grid-template-columns: minmax(0, 1fr); } .price-tag { min-width: 0; } }
+@media (max-width: 760px) { .cta-band { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---- Tableaux de bord (admin, espace pro, compte) ---- */
 .dash { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; padding-block: 32px 64px; }

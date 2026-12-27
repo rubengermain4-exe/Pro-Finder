@@ -12,8 +12,7 @@
     "night": "node scripts/build-night.mjs",
     "check": "node scripts/check.mjs",
     "verify": "npm run check && npm test && npm run build",
-    "deploy:pages": "wrangler pages deploy dist --project-name pro-finder",
-    "deploy:worker": "wrangler deploy --config workers/payments/wrangler.toml"
+    "deploy:pages": "wrangler pages deploy dist --project-name pro-finder"
   },
   "dependencies": {
     "@fontsource-variable/sora": "^5.3.0",

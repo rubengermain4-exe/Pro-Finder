@@ -87,7 +87,6 @@ export function renderFooter() {
           <h3>Professionnels</h3>
           <ul>
             <li><a href="/inscription?role=professionnel">Inscrire mon activité</a></li>
-            <li><a href="/#abonnement">Tarif de l'abonnement</a></li>
             <li><a href="/espace-pro">Mon espace pro</a></li>
           </ul>
         </div>

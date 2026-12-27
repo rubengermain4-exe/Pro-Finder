@@ -11,8 +11,6 @@ export const config = {
   contactEmail: env.VITE_CONTACT_EMAIL || '',
   contactPhone: env.VITE_CONTACT_PHONE || '',
   slogan: 'Le bon professionnel, au bon endroit.',
-  // Valeurs d'affichage par défaut : la source de vérité est la table app_settings (public_settings()).
-  defaultPlan: { price: 1000, days: 90, payment_mode: 'test' },
   pageSize: 12,
   maxImageBytes: 2 * 1024 * 1024,
 };

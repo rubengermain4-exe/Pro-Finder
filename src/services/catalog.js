@@ -4,23 +4,11 @@ import { config } from '../config.js';
 
 let categoriesCache = null;
 let locationsCache = null;
-let settingsCache = null;
 
 const must = ({ data, error }) => {
   if (error) throw error;
   return data;
 };
-
-export async function getSettings() {
-  if (settingsCache) return settingsCache;
-  try {
-    const data = must(await supabase.rpc('public_settings'));
-    settingsCache = { ...config.defaultPlan, ...data };
-  } catch {
-    settingsCache = { ...config.defaultPlan };
-  }
-  return settingsCache;
-}
 
 export async function getCategories() {
   if (!categoriesCache) {

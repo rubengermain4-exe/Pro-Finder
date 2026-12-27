@@ -29,16 +29,6 @@ npm run deploy:pages
 ## Domaine personnalisé
 Pages → votre projet → **Custom domains** → ajoutez votre domaine, puis mettez à jour `VITE_APP_URL` et les URLs de redirection Supabase.
 
-## Worker de paiement (plus tard, quand l'intégration opérateur est prête)
-```bash
-npx wrangler secret put SUPABASE_URL --config workers/payments/wrangler.toml
-npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY --config workers/payments/wrangler.toml
-npx wrangler secret put WEBHOOK_SECRET_AIRTEL --config workers/payments/wrangler.toml
-npx wrangler secret put WEBHOOK_SECRET_MOOV --config workers/payments/wrangler.toml
-npm run deploy:worker
-```
-Ne passez `payment_mode` à `live` (Administration → Paramètres) qu'après des tests réussis dans le bac à sable de l'opérateur.
-
 ## Avant d'ouvrir au public — checklist
 - [ ] Migrations exécutées sans erreur, premier admin créé
 - [ ] SMTP configuré, confirmation d'e-mail activée

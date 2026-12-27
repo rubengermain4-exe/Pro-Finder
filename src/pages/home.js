@@ -2,8 +2,7 @@ import { html, setHtml, raw } from '../lib/html.js';
 import { icon } from '../components/icons.js';
 import { businessGrid } from '../components/businessCard.js';
 import { emptyState, options } from '../components/ui.js';
-import { getCategories, getLocations, getSettings, searchBusinesses, getAds } from '../services/catalog.js';
-import { formatXAF } from '../lib/format.js';
+import { getCategories, getLocations, searchBusinesses, getAds } from '../services/catalog.js';
 import { buildQuery } from '../lib/router.js';
 import { safeUrl } from '../lib/format.js';
 import { avatar } from '../components/businessCard.js';
@@ -11,18 +10,18 @@ import { getRecent, clearRecent } from '../lib/recent.js';
 import { setJsonLd } from '../lib/seo.js';
 
 const FAQ = [
-  ['Est-ce gratuit pour les clients ?', "Oui. Chercher, comparer et contacter un professionnel est entièrement gratuit pour les particuliers et les entreprises qui recherchent un prestataire."],
+  ['Pro Finder est-il gratuit ?', "Oui, entièrement. Chercher, contacter un professionnel ou publier votre fiche ne coûte rien."],
   ['Comment sont choisis les professionnels affichés ?', "Chaque fiche est validée par l'équipe avant sa publication. Les avis ne peuvent être déposés qu'après un échange réel entre le client et le professionnel."],
   ['Comment contacter un professionnel ?', "Depuis sa fiche, par appel, WhatsApp ou messagerie privée. Vous échangez directement, sans intermédiaire ni commission."],
   ['Puis-je signaler un problème ?', "Oui, chaque fiche comporte un bouton « Signaler cette fiche ». Notre équipe examine les signalements."],
-  ['Je suis professionnel : que dois-je faire ?', "Créez un compte professionnel, complétez votre fiche (prestations, photos, horaires), puis activez votre abonnement pour être visible."],
+  ['Je suis professionnel : que dois-je faire ?', "Créez un compte professionnel, complétez votre fiche (prestations, photos, horaires), elle sera visible après validation, gratuitement."],
 ];
 
 const safe = (p, fallback) => p.catch((e) => { console.error(e); return fallback; });
 
 export async function render({ root, navigate }) {
-  const [cats, locs, settings, popular, recent, ads] = await Promise.all([
-    safe(getCategories(), []), safe(getLocations(), []), getSettings(),
+  const [cats, locs, popular, recent, ads] = await Promise.all([
+    safe(getCategories(), []), safe(getLocations(), []), 
     safe(searchBusinesses({ sort: 'popular', limit: 6 }), { rows: [] }),
     safe(searchBusinesses({ sort: 'recent', limit: 6 }), { rows: [] }),
     safe(getAds('home_banner'), []),
@@ -171,18 +170,13 @@ export async function render({ root, navigate }) {
       </div>
     </section>
 
-    <section class="section" id="abonnement" aria-labelledby="pro-title">
+    <section class="section" id="professionnels" aria-labelledby="pro-title">
       <div class="container">
         <div class="cta-band">
           <div>
             <h2 id="pro-title">Vous êtes un professionnel ? Soyez trouvé.</h2>
             <p>Créez votre fiche, présentez vos prestations et vos réalisations, et recevez des demandes de clients près de chez vous.</p>
             <a class="btn btn--gold" href="/inscription?role=professionnel">Inscrire mon activité ${icon('arrow', 18)}</a>
-          </div>
-          <div class="price-tag">
-            <strong>${formatXAF(settings.plan_price)}</strong>
-            <span>pour ${settings.plan_days} jours de visibilité</span>
-            <p class="small muted" style="margin:10px auto 0">Votre fiche reste publique tant que l'abonnement est actif.</p>
           </div>
         </div>
       </div>

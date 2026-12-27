@@ -33,7 +33,6 @@ export function friendlyError(err) {
     [/row-level security|permission denied|forbidden/i, "Vous n'avez pas les droits pour cette action."],
     [/gallery_limit_reached/, 'Limite de 10 images atteinte.'],
     [/services_limit_reached/, 'Limite de 30 prestations atteinte.'],
-    [/test_mode_disabled/, "Le mode test est désactivé : le paiement réel n'est pas encore disponible."],
     [/business_unavailable/, "Ce professionnel n'est pas disponible actuellement."],
     [/self_conversation/, 'Vous ne pouvez pas vous écrire à vous-même.'],
     [/account_suspended/, 'Votre compte est suspendu.'],

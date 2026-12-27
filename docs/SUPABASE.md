@@ -9,7 +9,7 @@
 - **Project URL** → `VITE_SUPABASE_URL`
 - **anon / public key** (ou « publishable ») → `VITE_SUPABASE_ANON_KEY`
 
-⚠️ Ne mettez **jamais** la clé `service_role` dans `.env` du frontend. Elle sert uniquement au Worker (secret Cloudflare).
+⚠️ Ne mettez **jamais** la clé `service_role` dans `.env` du frontend. 
 
 ## 3. Exécuter les migrations
 **SQL Editor → New query**, puis collez et exécutez **dans l'ordre**, un fichier à la fois :
@@ -19,6 +19,9 @@
 4. `0004_storage.sql`
 5. `0005_seed_reference_data.sql`
 6. `0006_cron_realtime.sql`
+7. `0007_business_showcase.sql`
+8. `0008_hardening.sql`
+9. `0009_free.sql` (site gratuit)
 
 Alternative (CLI) : `npx supabase link --project-ref VOTRE_REF` puis `npx supabase db push`.
 
@@ -41,13 +44,12 @@ where id = (select id from auth.users where email = 'VOTRE_EMAIL');
 ```
 Reconnectez-vous : le menu affiche « Administration ». (Le rôle admin ne peut pas être obtenu par l'inscription.)
 
-## 6. Realtime et tâches planifiées
+## 6. Realtime
 - Realtime : `0006` ajoute la table `messages` à la publication `supabase_realtime`. Vérifiez dans **Database → Publications**.
-- Rappels/expirations : activez l'extension **pg_cron** (**Database → Extensions**) puis ré-exécutez `0006_cron_realtime.sql`. Vérifiez la tâche avec `select * from cron.job;`.
 
 ## 7. Compléter les localités
 Les provinces, chefs-lieux et arrondissements de Libreville sont pré-remplis. Ajoutez départements, communes, quartiers depuis **Administration → Localités**.
 
 ## 8. Vérifications rapides
-- Créer un compte professionnel → créer la fiche → la valider depuis l'admin → activer l'abonnement (mode test) → la fiche apparaît dans l'annuaire.
+- Créer un compte professionnel → créer la fiche → la valider depuis l'admin → la fiche apparaît dans l'annuaire.
 - Avec un autre compte : écrire au professionnel, répondre, puis déposer un avis.

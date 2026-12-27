@@ -17,9 +17,8 @@
 - Non testé : parcours réels connectés (inscription, messagerie, espace pro, admin) sur le vrai Supabase.
 
 ## Décisions pour le propriétaire
-1. `payment_mode = test` : tout pro peut s'activer un abonnement gratuit. À passer en `live` avant lancement.
-2. Identité visuelle : code en bleu nuit/menthe sans mascotte ; identité d'origine vert forêt/or + panthère. À confirmer.
-3. `track_event` sans limitation : les vues peuvent être gonflées.
-4. Activer la protection contre les mots de passe divulgués (Supabase, selon l'offre).
-5. Fichier `6cc90e6c…jpg` à la racine : inutile, à supprimer si vous le souhaitez.
-6. Changement de domaine : mettre à jour `index.html`, `sitemap.xml`, `robots.txt`.
+1. Identité visuelle : code en bleu nuit/menthe sans mascotte ; identité d'origine vert forêt/or + panthère. À confirmer.
+2. `track_event` sans limitation : les vues peuvent être gonflées.
+3. Activer la protection contre les mots de passe divulgués (Supabase, selon l'offre).
+4. Fichier `6cc90e6c…jpg` à la racine : inutile, à supprimer si vous le souhaitez.
+5. Changement de domaine : mettre à jour `index.html`, `sitemap.xml`, `robots.txt`.

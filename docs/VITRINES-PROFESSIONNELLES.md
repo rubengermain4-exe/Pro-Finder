@@ -28,7 +28,7 @@ Cette évolution ajoute une vitrine publique personnalisable à chaque fiche Pro
 
 La migration est additive : les colonnes ajoutées ont des valeurs par défaut pour les fiches déjà présentes. Les politiques RLS existantes continuent de limiter les modifications au propriétaire de la fiche ou à l'administrateur. Le stockage réutilise le bucket `business-media` et ses limites actuelles.
 
-La visibilité publique reste soumise aux règles existantes : fiche approuvée et abonnement actif. Les couleurs sont validées côté client et par contraintes SQL ; les liens sociaux sont filtrés en HTTP/HTTPS à l'affichage. La base impose également une seule image principale et un maximum de 10 images par galerie. Lors de la migration, la première image de chaque galerie existante est sélectionnée automatiquement comme image principale.
+La visibilité publique reste soumise aux règles existantes : fiche approuvée. Les couleurs sont validées côté client et par contraintes SQL ; les liens sociaux sont filtrés en HTTP/HTTPS à l'affichage. La base impose également une seule image principale et un maximum de 10 images par galerie. Lors de la migration, la première image de chaque galerie existante est sélectionnée automatiquement comme image principale.
 
 ## Limites actuelles
 
