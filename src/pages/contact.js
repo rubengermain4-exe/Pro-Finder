@@ -8,10 +8,10 @@ import { toastSuccess, toastError, friendlyError } from '../lib/toast.js';
 
 export async function render({ root }) {
   setHtml(root, html`
-    <section class="page-head"><div class="container"><h1>Nous contacter</h1><p>Une question, une suggestion, un problème ? Écrivez-nous.</p></div></section>
+    <section class="page-head"><div class="container" data-reveal><h1>Nous contacter</h1><p>Une question, une suggestion, un problème ? Écrivez-nous.</p></div></section>
     <div class="container section">
       <div class="profile" style="grid-template-columns:1fr 320px">
-        <form class="panel" id="contact-form" novalidate>
+        <form class="panel" id="contact-form" novalidate data-spotlight data-reveal>
           <div class="form-grid">
             <div class="field"><label for="c-n">Votre nom</label><input class="input" id="c-n" name="name" autocomplete="name" maxlength="120" /><span class="field__error" data-error-for="name"></span></div>
             <div class="field"><label for="c-e">Votre e-mail</label><input class="input" id="c-e" name="email" type="email" autocomplete="email" maxlength="254" /><span class="field__error" data-error-for="email"></span></div>

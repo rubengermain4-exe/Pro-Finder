@@ -16,7 +16,7 @@ export function businessCard(b) {
   const href = `${b.kind === 'entreprise' ? '/entreprise' : '/pro'}/${b.slug}`;
   const rating = Number(b.avg_rating);
   return html`
-    <a class="biz-card" href="${href}">
+    <a class="biz-card" href="${href}" data-spotlight data-reveal>
       <div class="biz-card__top">
         ${avatar(b.name, b.logo_path)}
         <div>

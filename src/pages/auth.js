@@ -5,7 +5,7 @@ import { formValues, showFieldErrors, withBusy } from '../lib/dom.js';
 import { safeInternalPath } from '../lib/router.js';
 import { toastError, toastSuccess, friendlyError } from '../lib/toast.js';
 
-const shell = (title, intro, body) => html`<div class="auth"><div class="auth__card"><h1>${title}</h1>${intro ? html`<p class="muted">${intro}</p>` : ''}${body}</div></div>`;
+const shell = (title, intro, body) => html`<div class="auth"><div class="auth__card" data-spotlight data-reveal="zoom"><h1>${title}</h1>${intro ? html`<p class="muted">${intro}</p>` : ''}${body}</div></div>`;
 const err = (name) => html`<span class="field__error" data-error-for="${name}"></span>`;
 
 export async function render({ root, route, query, navigate }) {

@@ -28,6 +28,6 @@ const DOCS = {
 
 export async function render({ root, route }) {
   const [title, body] = DOCS[route.doc];
-  setHtml(root, html`<section class="page-head"><div class="container"><h1>${title}</h1></div></section><div class="container section"><div class="legal">${body()}</div></div>`);
+  setHtml(root, html`<section class="page-head"><div class="container" data-reveal><h1>${title}</h1></div></section><div class="container section"><div class="legal" data-spotlight data-reveal>${body()}</div></div>`);
   return undefined;
 }

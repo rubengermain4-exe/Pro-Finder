@@ -24,9 +24,14 @@ export function renderHeader({ auth, path, unread = 0, notifications = 0 }) {
     <header class="site-header">
       <div class="container site-header__bar">
         <a class="brand" href="/" aria-label="Pro Finder, accueil">
-          <img src="/assets/profinder-mark.svg" alt="" width="44" height="44" />
+          <img src="/assets/profinder-mark.svg" alt="" width="40" height="40" />
           <span><b>PRO</b> FINDER</span>
         </a>
+        <button class="nav-cmdk" type="button" data-action="open-cmdk" aria-label="Recherche rapide (Ctrl+K)">
+          ${icon('search', 14)}
+          <span>Rechercher…</span>
+          <kbd>Ctrl K</kbd>
+        </button>
         <button class="theme-switch" type="button" role="switch" aria-checked="${document.documentElement.dataset.theme === 'night' ? 'true' : 'false'}" aria-label="Mode nuit" data-action="toggle-theme">
           <span class="theme-switch__day" aria-hidden="true">Jour</span>
           <span class="theme-switch__night" aria-hidden="true">Nuit</span>
@@ -36,7 +41,7 @@ export function renderHeader({ auth, path, unread = 0, notifications = 0 }) {
           </span>
         </button>
         <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="main-nav" data-action="toggle-nav" aria-label="Ouvrir le menu">${icon('menu', 22)}</button>
-        <nav class="nav" id="main-nav" aria-label="Navigation principale">
+        <nav class="nav" id="main-nav" data-open="false" aria-label="Navigation principale">
           ${NAV.map(([href, label]) => html`<a href="${href}" ${current(href) && !href.includes('?') ? html`aria-current="page"` : ''}>${label}</a>`)}
           ${user
             ? html`

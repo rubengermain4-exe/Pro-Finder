@@ -31,11 +31,11 @@ export async function render({ root, query, navigate }) {
   };
 
   setHtml(root, html`
-    <section class="page-head"><div class="container"><h1>Annuaire des professionnels</h1><p>Trouvez un prestataire par métier et par localité, partout au Gabon.</p></div></section>
+    <section class="page-head"><div class="container" data-reveal><p class="pf-eyebrow" style="margin-bottom:12px"><span class="pf-eyebrow__dot" aria-hidden="true"></span>Recherche en direct</p><h1>Annuaire des professionnels</h1><p>Trouvez un prestataire par métier et par localité, partout au Gabon.</p></div></section>
     <div class="container section--tight">
       ${ad ? html`<a class="ad-banner" style="margin-bottom:20px" href="${safeUrl(ad.link_url)}" target="_blank" rel="sponsored noopener noreferrer"><span class="badge badge--sponsor">Sponsorisé</span><img src="${ad.image_url}" alt="${ad.title}" loading="lazy" /></a>` : ''}
       <div class="dir">
-        <aside class="filters" aria-label="Filtres de recherche">
+        <aside class="filters" aria-label="Filtres de recherche" data-reveal>
           <div class="row row--between"><h2 style="margin:0">Filtres</h2><button class="btn btn--ghost btn--sm filters__toggle" type="button" id="f-toggle" aria-expanded="false">${icon('search', 16)} Afficher</button></div>
           <form id="filters" class="filters__body" data-collapsed="true" style="margin-top:14px" novalidate>
             <div class="field"><label for="f-q">Mot-clé</label><input class="input" id="f-q" name="q" type="search" value="${st.q}" maxlength="80" placeholder="Ex. climatiseur, nounou…" /></div>

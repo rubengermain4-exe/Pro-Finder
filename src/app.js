@@ -9,10 +9,13 @@ import { unreadNotifications } from './services/account.js';
 import { toastError, friendlyError } from './lib/toast.js';
 import { scrollTop } from './lib/dom.js';
 import { resetSeo, setSeo, setNoIndex } from './lib/seo.js';
+import { initScrollProgress, initStickyHeader, observeReveals, bindSpotlightCards, bindMagneticButtons, runPageEnter } from './lib/motion.js';
+import { openCommandPalette, initCommandPaletteShortcut } from './components/commandPalette.js';
 
 let headerEl; let viewEl; let footerEl;
 let renderToken = 0;
 let cleanup = null;
+let stopMotion = null;
 let counts = { unread: 0, notifications: 0 };
 let stopInbox = null;
 
@@ -39,6 +42,7 @@ async function route() {
   const token = ++renderToken;
   resetSeo();
   if (cleanup) { try { cleanup(); } catch { /* ignore */ } cleanup = null; }
+  if (stopMotion) { try { stopMotion(); } catch { /* ignore */ } stopMotion = null; }
 
   const url = new URL(window.location.href);
   const match = matchRoute(routes, url.pathname);
@@ -74,6 +78,10 @@ async function route() {
     if (token !== renderToken) { if (typeof result === 'function') result(); return; }
     cleanup = typeof result === 'function' ? result : null;
     if (!url.hash) scrollTop();
+    runPageEnter(viewEl);
+    const stopReveal = observeReveals(viewEl);
+    const stopMag = bindMagneticButtons(viewEl);
+    stopMotion = () => { stopReveal(); stopMag(); };
     drawHeader();
   } catch (err) {
     if (token !== renderToken) return;
@@ -100,6 +108,8 @@ function onGlobalClick(e) {
     const open = nav.dataset.open !== 'true';
     nav.dataset.open = String(open);
     menu.setAttribute('aria-expanded', String(open));
+  } else if (action === 'open-cmdk') {
+    openCommandPalette(navigate);
   } else if (action === 'toggle-theme') {
     const night = document.documentElement.dataset.theme !== 'night';
     if (night) document.documentElement.dataset.theme = 'night';
@@ -137,6 +147,11 @@ export function startApp(root) {
   document.addEventListener('click', onGlobalClick);
   window.addEventListener('popstate', route);
   window.addEventListener('pf:navigate', (e) => navigate(e.detail));
+
+  initScrollProgress();
+  initStickyHeader();
+  initCommandPaletteShortcut(navigate);
+  bindSpotlightCards(document);
 
   let lastUserId = getAuth().user?.id || null;
   subscribe((auth) => {
