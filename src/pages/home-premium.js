@@ -137,10 +137,14 @@ export async function render({ root, navigate }) {
     <section class="pf-hero" aria-labelledby="hero-title" id="pf-hero">
       <div class="pf-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
       <div class="pf-hero__grid-bg" aria-hidden="true"></div>
+      <div class="pf-hero__bg-media" aria-hidden="true" data-tilt>
+        <img class="pf-hero__bg-person" src="/assets/profinder-professional.webp" alt="" width="1145" height="1374" fetchpriority="high" decoding="async">
+      </div>
+      <div class="pf-hero__scrim" aria-hidden="true"></div>
 
-      <div class="container">
+      <div class="container pf-hero__content">
         <div class="pf-hero__inner">
-          <div>
+          <div class="pf-hero__copy">
             <p class="pf-eyebrow">
               <span class="pf-eyebrow__dot" aria-hidden="true"></span>
               L’annuaire professionnel du Gabon
@@ -178,21 +182,6 @@ export async function render({ root, navigate }) {
             <div class="pf-hero__chips">
               <span class="pf-hero__chips-label">Populaire</span>
               ${quickChips.map((chip) => html`<a class="pf-chip" href="${chip.href}">${chip.label}</a>`)}
-            </div>
-          </div>
-
-          <div class="pf-hero__visual" aria-label="Un professionnel prêt à intervenir">
-            <div class="pf-stage" data-tilt>
-              <div class="pf-stage__ring" aria-hidden="true"></div>
-              <img class="pf-stage__img" src="/assets/profinder-professional.webp" alt="Professionnel équipé de ses outils, prêt à intervenir" width="1145" height="1374" fetchpriority="high" decoding="async">
-              <div class="pf-float pf-float--top">
-                <span class="pf-float__icon">${icon('shieldCheck', 18)}</span>
-                <span><strong>Fiches vérifiées</strong><small>Validées avant publication</small></span>
-              </div>
-              <div class="pf-float pf-float--bottom">
-                <span class="pf-float__icon pf-float__icon--gold">${icon('whatsapp', 18)}</span>
-                <span><strong>Contact direct</strong><small>Appel · WhatsApp · Message</small></span>
-              </div>
             </div>
           </div>
         </div>

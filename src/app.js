@@ -10,6 +10,7 @@ import { toastError, friendlyError } from './lib/toast.js';
 import { scrollTop } from './lib/dom.js';
 import { resetSeo, setSeo, setNoIndex } from './lib/seo.js';
 import { initScrollProgress, initStickyHeader, observeReveals, bindSpotlightCards, bindMagneticButtons, runPageEnter } from './lib/motion.js';
+import { playIntro } from './lib/intro.js';
 import { openCommandPalette, initCommandPaletteShortcut } from './components/commandPalette.js';
 
 let headerEl; let viewEl; let footerEl;
@@ -152,6 +153,7 @@ export function startApp(root) {
   initStickyHeader();
   initCommandPaletteShortcut(navigate);
   bindSpotlightCards(document);
+  playIntro();
 
   let lastUserId = getAuth().user?.id || null;
   subscribe((auth) => {
