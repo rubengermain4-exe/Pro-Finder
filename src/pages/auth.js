@@ -20,7 +20,7 @@ export async function render({ root, route, query, navigate }) {
       <form id="f" novalidate>
         <div class="field"><label for="a-e">E-mail</label><input class="input" id="a-e" name="email" type="email" autocomplete="email" required />${err('email')}</div>
         <div class="field"><label for="a-p">Mot de passe</label><input class="input" id="a-p" name="password" type="password" autocomplete="current-password" required />${err('password')}</div>
-        <button class="btn btn--block" type="submit">Se connecter</button>
+        <button class="pf-search__btn" style="width:100%" type="submit" data-magnetic="0.14">Se connecter</button>
         <p class="small" style="margin-top:14px"><a href="/mot-de-passe-oublie">Mot de passe oublié ?</a></p>
         <p class="small">Pas encore de compte ? <a href="/inscription${next ? `?next=${encodeURIComponent(next)}` : ''}">Créer un compte</a></p>
       </form>`));
@@ -50,7 +50,7 @@ export async function render({ root, route, query, navigate }) {
         <div class="field"><label for="s-t">Téléphone (facultatif)</label><input class="input" id="s-t" name="phone" type="tel" autocomplete="tel" maxlength="30" />${err('phone')}</div>
         <div class="field"><label for="s-p">Mot de passe</label><input class="input" id="s-p" name="password" type="password" autocomplete="new-password" />${err('password')}<span class="hint">8 caractères minimum, avec une lettre et un chiffre.</span></div>
         <div class="field"><label class="check"><input type="checkbox" name="acceptTerms" /> <span>J'accepte les <a href="/conditions-utilisation" target="_blank">conditions d'utilisation</a> et la <a href="/confidentialite" target="_blank">politique de confidentialité</a>.</span></label>${err('acceptTerms')}</div>
-        <button class="btn btn--block" type="submit">Créer mon compte</button>
+        <button class="pf-search__btn" style="width:100%" type="submit" data-magnetic="0.14">Créer mon compte</button>
         <p class="small" style="margin-top:14px">Déjà inscrit ? <a href="/connexion">Se connecter</a></p>
       </form>`));
     const f = root.querySelector('#f');
@@ -70,7 +70,7 @@ export async function render({ root, route, query, navigate }) {
   if (mode === 'forgot') {
     setHtml(root, shell('Mot de passe oublié', 'Saisissez votre e-mail : nous vous envoyons un lien de réinitialisation.', html`
       <form id="f" novalidate><div class="field"><label for="a-e">E-mail</label><input class="input" id="a-e" name="email" type="email" autocomplete="email" />${err('email')}</div>
-      <button class="btn btn--block" type="submit">Envoyer le lien</button><p class="small" style="margin-top:14px"><a href="/connexion">Retour à la connexion</a></p></form>`));
+      <button class="pf-search__btn" style="width:100%" type="submit" data-magnetic="0.14">Envoyer le lien</button><p class="small" style="margin-top:14px"><a href="/connexion">Retour à la connexion</a></p></form>`));
     const f = root.querySelector('#f');
     f.addEventListener('submit', async (e) => {
       e.preventDefault(); const v = formValues(f);
@@ -85,7 +85,7 @@ export async function render({ root, route, query, navigate }) {
   if (mode === 'reset') {
     if (!getAuth().user) { await waitForAuth(1500); }
     if (!getAuth().user) { setHtml(root, shell('Lien invalide ou expiré', '', html`<div class="alert alert--warn">Ouvrez le lien reçu par e-mail, ou refaites une demande.</div><a class="btn" href="/mot-de-passe-oublie">Nouvelle demande</a>`)); return undefined; }
-    setHtml(root, shell('Nouveau mot de passe', '', html`<form id="f" novalidate><div class="field"><label for="n-p">Nouveau mot de passe</label><input class="input" id="n-p" name="password" type="password" autocomplete="new-password" />${err('password')}</div><button class="btn btn--block" type="submit">Enregistrer</button></form>`));
+    setHtml(root, shell('Nouveau mot de passe', '', html`<form id="f" novalidate><div class="field"><label for="n-p">Nouveau mot de passe</label><input class="input" id="n-p" name="password" type="password" autocomplete="new-password" />${err('password')}</div><button class="pf-search__btn" style="width:100%" type="submit" data-magnetic="0.14">Enregistrer</button></form>`));
     const f = root.querySelector('#f');
     f.addEventListener('submit', async (e) => {
       e.preventDefault(); const v = formValues(f); const m = validatePassword(v.password);

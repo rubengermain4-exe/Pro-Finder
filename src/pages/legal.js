@@ -28,6 +28,22 @@ const DOCS = {
 
 export async function render({ root, route }) {
   const [title, body] = DOCS[route.doc];
-  setHtml(root, html`<section class="page-head"><div class="container" data-reveal><h1>${title}</h1></div></section><div class="container section"><div class="legal" data-spotlight data-reveal>${body()}</div></div>`);
+  setHtml(root, html`
+    <section class="pf-subhero" aria-labelledby="legal-title">
+      <div class="pf-aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="pf-hero__grid-bg" aria-hidden="true"></div>
+      <div class="container pf-subhero__inner">
+        <div class="pf-subhero__copy" data-reveal>
+          <p class="pf-eyebrow">
+            <span class="pf-eyebrow__dot" aria-hidden="true"></span>
+            Informations & transparence
+          </p>
+          <h1 id="legal-title">${title}</h1>
+        </div>
+      </div>
+    </section>
+    <div class="container pf-section" style="padding-top:clamp(28px, 4vw, 48px)">
+      <div class="legal" data-spotlight data-reveal>${body()}</div>
+    </div>`);
   return undefined;
 }
