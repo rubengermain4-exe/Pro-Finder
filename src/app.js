@@ -7,7 +7,6 @@ import { loader, errorState, emptyState } from './components/ui.js';
 import { unreadTotal, subscribeToInbox } from './services/messaging.js';
 import { unreadNotifications } from './services/account.js';
 import { toastError, friendlyError } from './lib/toast.js';
-import { scrollTop } from './lib/dom.js';
 import { resetSeo, setSeo, setNoIndex } from './lib/seo.js';
 import { initScrollProgress, initStickyHeader, observeReveals, bindSpotlightCards, bindMagneticButtons, runPageEnter } from './lib/motion.js';
 import { playIntro } from './lib/intro.js';
@@ -70,21 +69,26 @@ async function route() {
   document.title = `${r.title} · Pro Finder`;
   if (r.noindex) setNoIndex(true);
   else if (r.description) setSeo({ title: `${r.title} · Pro Finder`, description: r.description, url: `${window.location.origin}${url.pathname}` });
-  setHtml(viewEl, loader());
+  // N'affiche le spinner que si le chargement dépasse 140 ms (navigation locale instantanée)
+  const loaderTimer = window.setTimeout(() => {
+    if (token === renderToken) setHtml(viewEl, loader());
+  }, 140);
   try {
     const mod = await r.load();
+    window.clearTimeout(loaderTimer);
     if (token !== renderToken) return;
     const ctx = { root: viewEl, params, query: parseQuery(url.search), route: r, navigate, auth };
     const result = await mod.render(ctx);
     if (token !== renderToken) { if (typeof result === 'function') result(); return; }
     cleanup = typeof result === 'function' ? result : null;
-    if (!url.hash) scrollTop();
+    if (!url.hash) window.scrollTo({ top: 0, behavior: 'instant' });
     runPageEnter(viewEl);
     const stopReveal = observeReveals(viewEl);
     const stopMag = bindMagneticButtons(viewEl);
     stopMotion = () => { stopReveal(); stopMag(); };
     drawHeader();
   } catch (err) {
+    window.clearTimeout(loaderTimer);
     if (token !== renderToken) return;
     console.error(err);
     setHtml(viewEl, errorState(friendlyError(err)));
@@ -146,6 +150,18 @@ export function startApp(root) {
   window.addEventListener('scroll', () => { toTop.hidden = window.scrollY < 700; }, { passive: true });
 
   document.addEventListener('click', onGlobalClick);
+  // Précharge le module de route dès le survol d'un lien interne (navigation instantanée)
+  const prefetched = new Set();
+  document.addEventListener('pointerover', (e) => {
+    const a = e.target.closest?.('a[href]');
+    if (!a) return;
+    const href = a.getAttribute('href');
+    if (!href || !href.startsWith('/') || href.startsWith('//')) return;
+    const path = href.split('?')[0].split('#')[0];
+    if (prefetched.has(path)) return;
+    const m = matchRoute(routes, path);
+    if (m) { prefetched.add(path); m.route.load().catch(() => {}); }
+  }, { passive: true });
   window.addEventListener('popstate', route);
   window.addEventListener('pf:navigate', (e) => navigate(e.detail));
 

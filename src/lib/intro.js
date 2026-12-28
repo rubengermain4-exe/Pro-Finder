@@ -49,5 +49,5 @@ export function playIntro() {
   wrap.addEventListener('click', dismiss, { once: true });
 
   requestAnimationFrame(() => wrap.classList.add('is-running'));
-  window.setTimeout(dismiss, 3150);
+  window.setTimeout(dismiss, 2100);
 }

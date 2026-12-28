@@ -39,7 +39,7 @@ h2 { font-size: clamp(2rem, 3.4vw, 3.15rem); line-height: 1.1; font-weight: 700;
 .text-link:hover, .section__head > a:hover { color: var(--forest-deep); }
 
 /* Navigation */
-.site-header { position: sticky; top: 0; z-index: 200; border-bottom: 1px solid rgba(11, 22, 64, .07); background: rgba(255, 255, 255, .9); box-shadow: none; backdrop-filter: saturate(150%) blur(18px); }
+.site-header { position: sticky; top: 0; z-index: 200; border-bottom: 1px solid rgba(11, 22, 64, .07); background: rgba(255, 255, 255, .94); box-shadow: none; }
 .site-header__bar { min-height: 76px; gap: 30px; }
 .brand { gap: 10px; color: var(--forest-deep); font-size: 19px; font-weight: 600; letter-spacing: -.06em; text-decoration: none; }
 .brand img { width: 39px; height: 39px; border-radius: 12px; }
